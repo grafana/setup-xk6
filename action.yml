@@ -72,8 +72,10 @@ runs:
         mkdir -p "$DIR"
 
         if [ "$OS" == "windows" ]; then
-          curl -s -L -o /tmp/xk6-$$.zip "https://github.com/grafana/xk6/releases/download/v${VERSION}/xk6_${VERSION}_${OS}_${ARCH}.zip"
-          unzip /tmp/xk6-$$.zip xk6.exe -d "$DIR"
+          curl -fsSL -o /tmp/xk6-$$.zip "https://github.com/grafana/xk6/releases/download/v${VERSION}/xk6_${VERSION}_${OS}_${ARCH}.zip"
+          # unzip is not available in Git Bash on recent Windows runners; use the
+          # bsdtar bundled with Windows (GNU tar from Git Bash cannot read zip).
+          /c/Windows/System32/tar.exe -xf /tmp/xk6-$$.zip -C "$DIR" xk6.exe
           rm -f /tmp/xk6-$$.zip
         else
           wget -qO - "https://github.com/grafana/xk6/releases/download/v${VERSION}/xk6_${VERSION}_${OS}_${ARCH}.tar.gz" | \
